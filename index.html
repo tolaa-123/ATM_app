@@ -1,0 +1,606 @@
+<!DOCTYPE HTML>
+<html lang="en">
+
+<head>
+    <title>ATM Simulation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #atm-container {
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        #outer {
+            width: 100%;
+            height: auto;
+            min-height: 500px;
+            background-color: #455a64;
+            border-radius: 15px;
+            border: 5px solid #263238;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+            padding-bottom: 180px;
+        }
+
+        #cardSlot {
+            width: 15%;
+            max-width: 60px;
+            height: 10px;
+            background-color: #263238;
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 0 0 5px 5px;
+        }
+
+        #cardInserted {
+            width: 15%;
+            max-width: 60px;
+            height: 5px;
+            background-color: #00e676;
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 0 0 5px 5px;
+            display: none;
+        }
+
+        .screen {
+            width: 90%;
+            max-width: 300px;
+            height: 180px;
+            margin: 70px auto 20px;
+            background-color: #cfd8dc;
+            border: 5px solid #37474f;
+            border-radius: 8px;
+            padding: 15px;
+            overflow: auto;
+            position: relative;
+        }
+
+        .keyboard {
+            width: 90%;
+            max-width: 340px;
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #37474f;
+            padding: 10px;
+            border-radius: 10px;
+            border: 5px solid #263238;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .keyboard button {
+            width: 100%;
+            height: 45px;
+            font-size: 18px;
+            background-color: #00897b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .keyboard button:hover {
+            background-color: #00695c;
+        }
+
+        .keyboard .clear {
+            background-color: #d32f2f;
+        }
+
+        .keyboard .clear:hover {
+            background-color: #b71c1c;
+        }
+
+        .keyboard .back {
+            background-color: #ffa000;
+        }
+
+        .keyboard .back:hover {
+            background-color: #ff6f00;
+        }
+
+        .keyboard .submit {
+            background-color: #2e7d32;
+        }
+
+        .keyboard .submit:hover {
+            background-color: #1b5e20;
+        }
+
+        .keyboard .exit {
+            background-color: #5d4037;
+        }
+
+        .keyboard .exit:hover {
+            background-color: #3e2723;
+        }
+
+        #insertButton {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #00897b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 90%;
+            max-width: 340px;
+            margin-top: 10px;
+        }
+
+        #insertButton:hover {
+            background-color: #00695c;
+        }
+
+        .message {
+            margin: 5px 0;
+            padding: 8px;
+            display: none;
+            border-radius: 4px;
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
+        #cashSlot {
+            width: 20%;
+            max-width: 80px;
+            height: 20px;
+            background-color: #263238;
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 5px;
+        }
+
+        .option {
+            padding: 8px;
+            margin: 8px 0;
+            background-color: #90a4ae;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .option:hover {
+            background-color: #78909c;
+        }
+
+        #pinDisplay {
+            letter-spacing: 5px;
+            font-family: monospace;
+            font-size: 22px;
+            margin: 15px 0;
+            text-align: center;
+            background-color: white;
+            padding: 8px;
+            border-radius: 4px;
+            min-height: 45px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .pin-digit {
+            width: 20px;
+            text-align: center;
+        }
+
+        #amountDisplay {
+            font-size: 22px;
+            margin: 15px 0;
+            text-align: center;
+            background-color: white;
+            padding: 8px;
+            border-radius: 4px;
+            min-height: 45px;
+        }
+
+        #transactionResult {
+            background-color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        @media (max-width: 400px) {
+            .keyboard button {
+                height: 40px;
+                font-size: 16px;
+            }
+
+            .screen {
+                height: 160px;
+                padding: 10px;
+                margin-top: 60px;
+            }
+
+            .option {
+                padding: 6px;
+                margin: 6px 0;
+            }
+
+            #pinDisplay,
+            #amountDisplay {
+                font-size: 18px;
+                min-height: 40px;
+            }
+
+            #insertButton {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="atm-container">
+        <div id="outer">
+            <div id="cardSlot"></div>
+            <div id="cardInserted"></div>
+            
+            <div class="screen" id="atmScreen">
+                <div id="welcomeMessage" class="message">Welcome to our ATM</div>
+                <div id="cardlessMessage" class="message">Please insert your card</div>
+                <div id="languageMessage" class="message">
+                    <div id="languagePrompt">Choose your language:</div>
+                    <div class="option" onclick="selectLanguage('Amharic')">Amharic</div>
+                    <div class="option" onclick="selectLanguage('Afan Oromo')">Afan Oromo</div>
+                    <div class="option" onclick="selectLanguage('English')">English</div>
+                </div>
+                <div id="pinMessage" class="message">
+                    <div id="pinPrompt">Please enter your 4-digit PIN:</div>
+                    <div id="pinDisplay"></div>
+                </div>
+                <div id="transactionMessage" class="message">
+                    <div id="transactionPrompt">Choose your transaction:</div>
+                    <div class="option" onclick="selectTransaction('Withdraw')">Withdraw</div>
+                    <div class="option" onclick="selectTransaction('Deposit')">Deposit</div>
+                    <div class="option" onclick="selectTransaction('Balance')">Balance</div>
+                    <div class="option" onclick="selectTransaction('Transfer')">Transfer</div>
+                </div>
+                <div id="amountMessage" class="message">
+                    <div id="amountPrompt">Enter amount:</div>
+                    <div id="amountDisplay">0</div>
+                </div>
+                <div id="processingMessage" class="message">Processing your transaction...</div>
+                <div id="thankYouMessage" class="message">Thank you for using our bank. Please take your money and card.
+                </div>
+                <div id="transactionResult" class="message"></div>
+            </div>
+            <div id="cashSlot"></div>
+
+            <div class="keyboard">
+                <button onclick="pressKey('1')">1</button>
+                <button onclick="pressKey('2')">2</button>
+                <button onclick="pressKey('3')">3</button>
+                <button class="clear" onclick="clearInput()">Clear</button>
+                <button onclick="pressKey('4')">4</button>
+                <button onclick="pressKey('5')">5</button>
+                <button onclick="pressKey('6')">6</button>
+                <button class="back" onclick="backspace()">Delete</button>
+                <button onclick="pressKey('7')">7</button>
+                <button onclick="pressKey('8')">8</button>
+                <button onclick="pressKey('9')">9</button>
+                <button class="exit" onclick="exitTransaction()">Exit</button>
+                <button onclick="pressKey('0')">0</button>
+                <button class="submit" onclick="submitInput()">Enter</button>
+            </div>
+            
+            <button id="insertButton" onclick="insertCard()">Insert Card</button>
+        </div>
+    </div>
+
+    <script>
+        let currentState = 'welcome';
+        let pinInput = '';
+        let amountInput = '0';
+        let selectedLanguage = 'English';
+        let selectedTransaction = '';
+        let cardInserted = false;
+        let accountBalance = 5000; // Starting balance
+
+        // Language translations
+        const translations = {
+            'English': {
+                'welcome': 'Welcome to our ATM',
+                'insertCard': 'Please insert your card',
+                'enterPin': 'Please enter your 4-digit PIN:',
+                'chooseLanguage': 'Choose your language:',
+                'chooseTransaction': 'Choose your transaction:',
+                'enterAmount': 'Enter amount:',
+                'processing': 'Processing your transaction...',
+                'thankYou': 'Thank you for using our bank. Please take your money and card.',
+                'withdrawSuccess': 'Please take your money.',
+                'depositSuccess': 'Your deposit has been received.',
+                'balance': 'Your balance is: $',
+                'transferSuccess': 'Transfer completed successfully.'
+            },
+            'Amharic': {
+                'welcome': 'ወደ እኛ ኤቲኤም እንኳን ደህና መጡ',
+                'insertCard': 'እባክዎ ካርድዎን ያስገቡ',
+                'enterPin': 'እባክዎ 4-ዲጂት ፒን ያስገቡ:',
+                'chooseLanguage': 'ቋንቋዎን ይምረጡ:',
+                'chooseTransaction': 'ግብይትዎን ይምረጡ:',
+                'enterAmount': 'መጠን ያስገቡ:',
+                'processing': 'ግብይትዎን እየተከናወነ ነው...',
+                'thankYou': 'ባንካችንን ስለተጠቀሙ እናመሰግናለን. እባክዎ ገንዘብዎን እና ካርድዎን ይውሰዱ.',
+                'withdrawSuccess': 'እባክዎ ገንዘብዎን ይውሰዱ.',
+                'depositSuccess': 'የደረሰኸው ገንዘብ ተቀብሏል.',
+                'balance': 'የሂሳብ ቀሪ ሒሳብዎ: ብር',
+                'transferSuccess': 'ሽያጭ በተሳካ ሁኔታ ተጠናቅቋል።'
+            },
+            'Afan Oromo': {
+                'welcome': 'Baga nagaan ATM keenyaa seenan',
+                'insertCard': 'Mee kaardii keessan galchaa',
+                'enterPin': 'Mee PIN 4-digitaa galchaa:',
+                'chooseLanguage': 'Afaan filadhaa:',
+                'chooseTransaction': 'Dhaabbata filadhaa:',
+                'enterAmount': 'Qarshii galchaa:',
+                'processing': 'Dhaabbata keessan geggeessaa...',
+                'thankYou': 'Galii bankii keenyaa fayyadamurratti galatoomaa. Mee qarshii keessanii fi kaardii keessanis fudhaa.',
+                'withdrawSuccess': 'Mee qarshii keessan fudhaa.',
+                'depositSuccess': 'Qarshii keessan galchitan qabadha.',
+                'balance': 'Qarshii keessan: ',
+                'transferSuccess': 'Dhaabbanni milkaa\'inaan xumurrame.'
+            }
+        };
+
+        // Initialize the ATM
+        window.onload = function() {
+            updateDisplay();
+            showMessage('welcomeMessage');
+            setTimeout(() => {
+                showMessage('cardlessMessage');
+            }, 2000);
+        };
+
+        // Function to show a specific message and hide others
+        function showMessage(messageId) {
+            const messages = document.querySelectorAll('.message');
+            messages.forEach(msg => {
+                msg.style.display = 'none';
+            });
+            document.getElementById(messageId).style.display = 'block';
+            currentState = messageId.replace('Message', '');
+
+            // Update prompts based on selected language
+            updateLanguagePrompts();
+
+            // Scroll to top of screen
+            document.getElementById('atmScreen').scrollTop = 0;
+        }
+
+        // Update all prompts based on selected language
+        function updateLanguagePrompts() {
+            const lang = translations[selectedLanguage];
+            document.getElementById('welcomeMessage').textContent = lang['welcome'];
+            document.getElementById('cardlessMessage').textContent = lang['insertCard'];
+            document.getElementById('pinPrompt').textContent = lang['enterPin'];
+            document.getElementById('languagePrompt').textContent = lang['chooseLanguage'];
+            document.getElementById('transactionPrompt').textContent = lang['chooseTransaction'];
+            document.getElementById('amountPrompt').textContent = lang['enterAmount'];
+            document.getElementById('processingMessage').textContent = lang['processing'];
+            document.getElementById('thankYouMessage').textContent = lang['thankYou'];
+        }
+
+        // Function to insert card
+        function insertCard() {
+            if (!cardInserted) {
+                cardInserted = true;
+                document.getElementById('cardInserted').style.display = 'block';
+                document.getElementById('insertButton').style.display = 'none';
+                showMessage('languageMessage'); // Show language selection first
+                clearInput();
+            }
+        }
+
+        // Function to select language
+        function selectLanguage(language) {
+            selectedLanguage = language;
+            showMessage('pinMessage'); // After language selection, show PIN entry
+        }
+
+        // Function to press a key on the keypad
+        function pressKey(key) {
+            if (currentState === 'pin') {
+                if (pinInput.length < 4) {
+                    pinInput += key;
+                    updateDisplay();
+                }
+            } else if (currentState === 'amount') {
+                if (amountInput === '0') {
+                    amountInput = key;
+                } else {
+                    amountInput += key;
+                }
+                updateDisplay();
+            }
+        }
+
+        // Function to update displays
+        function updateDisplay() {
+            // Update PIN display
+            const pinDisplay = document.getElementById('pinDisplay');
+            pinDisplay.innerHTML = '';
+            for (let i = 0; i < 4; i++) {
+                const digit = document.createElement('div');
+                digit.className = 'pin-digit';
+                digit.textContent = i < pinInput.length ? '*' : '';
+                pinDisplay.appendChild(digit);
+            }
+
+            // Update amount display
+            document.getElementById('amountDisplay').textContent = amountInput;
+        }
+
+        // Function to clear input
+        function clearInput() {
+            if (currentState === 'pin') {
+                pinInput = '';
+            } else if (currentState === 'amount') {
+                amountInput = '0';
+            }
+            updateDisplay();
+        }
+
+        // Function to backspace (remove last digit)
+        function backspace() {
+            if (currentState === 'pin' && pinInput.length > 0) {
+                pinInput = pinInput.slice(0, -1);
+                updateDisplay();
+            } else if (currentState === 'amount' && amountInput.length > 1) {
+                amountInput = amountInput.slice(0, -1);
+                updateDisplay();
+            } else if (currentState === 'amount' && amountInput.length === 1) {
+                amountInput = '0';
+                updateDisplay();
+            }
+        }
+
+        // Function to submit input
+        function submitInput() {
+            if (currentState === 'pin') {
+                if (pinInput.length === 4) {
+                    showMessage('transactionMessage');
+                } else {
+                    alert(translations[selectedLanguage]['enterPin']);
+                }
+            } else if (currentState === 'amount') {
+                processTransaction();
+            }
+        }
+
+        // Function to select transaction
+        function selectTransaction(transaction) {
+            selectedTransaction = transaction;
+
+            if (transaction === 'Balance') {
+                processTransaction();
+            } else {
+                amountInput = '0';
+                showMessage('amountMessage');
+            }
+        }
+
+        // Function to process transaction
+        function processTransaction() {
+            showMessage('processingMessage');
+
+            // Simulate processing delay
+            setTimeout(() => {
+                let resultText = '';
+                const lang = translations[selectedLanguage];
+
+                if (selectedTransaction === 'Withdraw') {
+                    const amount = parseInt(amountInput);
+                    if (amount <= accountBalance) {
+                        accountBalance -= amount;
+                        resultText = lang['withdrawSuccess'] + ' ' + amount;
+                    } else {
+                        resultText = 'Insufficient funds';
+                    }
+                } else if (selectedTransaction === 'Deposit') {
+                    const amount = parseInt(amountInput);
+                    accountBalance += amount;
+                    resultText = lang['depositSuccess'] + ' ' + amount;
+                } else if (selectedTransaction === 'Balance') {
+                    resultText = lang['balance'] + accountBalance;
+                } else if (selectedTransaction === 'Transfer') {
+                    const amount = parseInt(amountInput);
+                    if (amount <= accountBalance) {
+                        accountBalance -= amount;
+                        resultText = lang['transferSuccess'] + ' ' + amount;
+                    } else {
+                        resultText = 'Insufficient funds for transfer';
+                    }
+                }
+
+                document.getElementById('transactionResult').textContent = resultText;
+                document.getElementById('transactionResult').style.display = 'block';
+                showMessage('thankYouMessage');
+
+                // Reset for next user (automatically reset to English)
+                setTimeout(() => {
+                    resetATM();
+                    selectedLanguage = 'English'; // Reset to English for next user
+                }, 3000);
+            }, 2000);
+        }
+
+        // Function to exit current transaction
+        function exitTransaction() {
+            if (confirm("Are you sure you want to exit the transaction?")) {
+                resetATM();
+            }
+        }
+
+        // Function to reset ATM
+        function resetATM() {
+            cardInserted = false;
+            document.getElementById('cardInserted').style.display = 'none';
+            document.getElementById('insertButton').style.display = 'block';
+            pinInput = '';
+            amountInput = '0';
+            selectedTransaction = '';
+            document.getElementById('transactionResult').style.display = 'none';
+            showMessage('welcomeMessage');
+
+            setTimeout(() => {
+                showMessage('cardlessMessage');
+            }, 2000);
+        }
+
+        // Add keyboard event listeners for physical keyboard input
+        document.addEventListener('keydown', function(event) {
+            if (currentState === 'pin' || currentState === 'amount') {
+                if (event.key >= '0' && event.key <= '9') {
+                    if (currentState === 'pin' && pinInput.length < 4) {
+                        pressKey(event.key);
+                    } else if (currentState === 'amount') {
+                        pressKey(event.key);
+                    }
+                } else if (event.key === 'Backspace') {
+                    backspace();
+                } else if (event.key === 'Enter') {
+                    submitInput();
+                } else if (event.key === 'Escape') {
+                    clearInput();
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
