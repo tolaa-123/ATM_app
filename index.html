@@ -329,9 +329,8 @@
         let selectedLanguage = 'English';
         let selectedTransaction = '';
         let cardInserted = false;
-        let accountBalance = 5000; // Starting balance
+        let accountBalance = 5000;
 
-        // Language translations
         const translations = {
             'English': {
                 'welcome': 'Welcome to our ATM',
@@ -345,7 +344,9 @@
                 'withdrawSuccess': 'Please take your money.',
                 'depositSuccess': 'Your deposit has been received.',
                 'balance': 'Your balance is: $',
-                'transferSuccess': 'Transfer completed successfully.'
+                'transferSuccess': 'Transfer completed successfully.',
+                'insufficientFunds': 'Insufficient funds',
+                'invalidAmount': 'Invalid amount. Please enter a positive number.'
             },
             'Amharic': {
                 'welcome': 'ወደ እኛ ኤቲኤም እንኳን ደህና መጡ',
@@ -359,7 +360,9 @@
                 'withdrawSuccess': 'እባክዎ ገንዘብዎን ይውሰዱ.',
                 'depositSuccess': 'የደረሰኸው ገንዘብ ተቀብሏል.',
                 'balance': 'የሂሳብ ቀሪ ሒሳብዎ: ብር',
-                'transferSuccess': 'ሽያጭ በተሳካ ሁኔታ ተጠናቅቋል።'
+                'transferSuccess': 'ሽያጭ በተሳካ ሁኔታ ተጠናቅቋል።',
+                'insufficientFunds': 'በቂ ገንዘብ የለም',
+                'invalidAmount': 'ልክ ያልሆነ መጠን። እባክዎ አዎንታዊ ቁጥር ያስገቡ።'
             },
             'Afan Oromo': {
                 'welcome': 'Baga nagaan ATM keenyaa seenan',
@@ -373,11 +376,12 @@
                 'withdrawSuccess': 'Mee qarshii keessan fudhaa.',
                 'depositSuccess': 'Qarshii keessan galchitan qabadha.',
                 'balance': 'Qarshii keessan: ',
-                'transferSuccess': 'Dhaabbanni milkaa\'inaan xumurrame.'
+                'transferSuccess': 'Dhaabbanni milkaa\'inaan xumurrame.',
+                'insufficientFunds': 'Qarshii gahaan hin jiru',
+                'invalidAmount': 'Qarshii sirrii hin taane. Mee lakkoofsa gaarii galchaa.'
             }
         };
 
-        // Initialize the ATM
         window.onload = function() {
             updateDisplay();
             showMessage('welcomeMessage');
@@ -386,7 +390,6 @@
             }, 2000);
         };
 
-        // Function to show a specific message and hide others
         function showMessage(messageId) {
             const messages = document.querySelectorAll('.message');
             messages.forEach(msg => {
@@ -394,15 +397,10 @@
             });
             document.getElementById(messageId).style.display = 'block';
             currentState = messageId.replace('Message', '');
-
-            // Update prompts based on selected language
             updateLanguagePrompts();
-
-            // Scroll to top of screen
             document.getElementById('atmScreen').scrollTop = 0;
         }
 
-        // Update all prompts based on selected language
         function updateLanguagePrompts() {
             const lang = translations[selectedLanguage];
             document.getElementById('welcomeMessage').textContent = lang['welcome'];
@@ -415,24 +413,21 @@
             document.getElementById('thankYouMessage').textContent = lang['thankYou'];
         }
 
-        // Function to insert card
         function insertCard() {
             if (!cardInserted) {
                 cardInserted = true;
                 document.getElementById('cardInserted').style.display = 'block';
                 document.getElementById('insertButton').style.display = 'none';
-                showMessage('languageMessage'); // Show language selection first
+                showMessage('languageMessage');
                 clearInput();
             }
         }
 
-        // Function to select language
         function selectLanguage(language) {
             selectedLanguage = language;
-            showMessage('pinMessage'); // After language selection, show PIN entry
+            showMessage('pinMessage');
         }
 
-        // Function to press a key on the keypad
         function pressKey(key) {
             if (currentState === 'pin') {
                 if (pinInput.length < 4) {
@@ -449,9 +444,7 @@
             }
         }
 
-        // Function to update displays
         function updateDisplay() {
-            // Update PIN display
             const pinDisplay = document.getElementById('pinDisplay');
             pinDisplay.innerHTML = '';
             for (let i = 0; i < 4; i++) {
@@ -460,12 +453,9 @@
                 digit.textContent = i < pinInput.length ? '*' : '';
                 pinDisplay.appendChild(digit);
             }
-
-            // Update amount display
             document.getElementById('amountDisplay').textContent = amountInput;
         }
 
-        // Function to clear input
         function clearInput() {
             if (currentState === 'pin') {
                 pinInput = '';
@@ -475,7 +465,6 @@
             updateDisplay();
         }
 
-        // Function to backspace (remove last digit)
         function backspace() {
             if (currentState === 'pin' && pinInput.length > 0) {
                 pinInput = pinInput.slice(0, -1);
@@ -489,7 +478,6 @@
             }
         }
 
-        // Function to submit input
         function submitInput() {
             if (currentState === 'pin') {
                 if (pinInput.length === 4) {
@@ -498,14 +486,17 @@
                     alert(translations[selectedLanguage]['enterPin']);
                 }
             } else if (currentState === 'amount') {
+                const amount = parseInt(amountInput);
+                if (isNaN(amount) || amount <= 0) {
+                    alert(translations[selectedLanguage]['invalidAmount']);
+                    return;
+                }
                 processTransaction();
             }
         }
 
-        // Function to select transaction
         function selectTransaction(transaction) {
             selectedTransaction = transaction;
-
             if (transaction === 'Balance') {
                 processTransaction();
             } else {
@@ -514,36 +505,42 @@
             }
         }
 
-        // Function to process transaction
         function processTransaction() {
             showMessage('processingMessage');
 
-            // Simulate processing delay
             setTimeout(() => {
                 let resultText = '';
                 const lang = translations[selectedLanguage];
 
                 if (selectedTransaction === 'Withdraw') {
                     const amount = parseInt(amountInput);
-                    if (amount <= accountBalance) {
+                    if (isNaN(amount) || amount <= 0) {
+                        resultText = lang['invalidAmount'];
+                    } else if (amount <= accountBalance) {
                         accountBalance -= amount;
                         resultText = lang['withdrawSuccess'] + ' ' + amount;
                     } else {
-                        resultText = 'Insufficient funds';
+                        resultText = lang['insufficientFunds'];
                     }
                 } else if (selectedTransaction === 'Deposit') {
                     const amount = parseInt(amountInput);
-                    accountBalance += amount;
-                    resultText = lang['depositSuccess'] + ' ' + amount;
+                    if (isNaN(amount) || amount <= 0) {
+                        resultText = lang['invalidAmount'];
+                    } else {
+                        accountBalance += amount;
+                        resultText = lang['depositSuccess'] + ' ' + amount;
+                    }
                 } else if (selectedTransaction === 'Balance') {
                     resultText = lang['balance'] + accountBalance;
                 } else if (selectedTransaction === 'Transfer') {
                     const amount = parseInt(amountInput);
-                    if (amount <= accountBalance) {
+                    if (isNaN(amount) || amount <= 0) {
+                        resultText = lang['invalidAmount'];
+                    } else if (amount <= accountBalance) {
                         accountBalance -= amount;
                         resultText = lang['transferSuccess'] + ' ' + amount;
                     } else {
-                        resultText = 'Insufficient funds for transfer';
+                        resultText = lang['insufficientFunds'];
                     }
                 }
 
@@ -551,22 +548,19 @@
                 document.getElementById('transactionResult').style.display = 'block';
                 showMessage('thankYouMessage');
 
-                // Reset for next user (automatically reset to English)
                 setTimeout(() => {
                     resetATM();
-                    selectedLanguage = 'English'; // Reset to English for next user
+                    selectedLanguage = 'English';
                 }, 3000);
             }, 2000);
         }
 
-        // Function to exit current transaction
         function exitTransaction() {
             if (confirm("Are you sure you want to exit the transaction?")) {
                 resetATM();
             }
         }
 
-        // Function to reset ATM
         function resetATM() {
             cardInserted = false;
             document.getElementById('cardInserted').style.display = 'none';
@@ -582,7 +576,6 @@
             }, 2000);
         }
 
-        // Add keyboard event listeners for physical keyboard input
         document.addEventListener('keydown', function(event) {
             if (currentState === 'pin' || currentState === 'amount') {
                 if (event.key >= '0' && event.key <= '9') {
@@ -592,6 +585,7 @@
                         pressKey(event.key);
                     }
                 } else if (event.key === 'Backspace') {
+                    event.preventDefault();
                     backspace();
                 } else if (event.key === 'Enter') {
                     submitInput();
